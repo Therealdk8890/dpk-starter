@@ -2,11 +2,21 @@
 
 Watch DProvenanceKit record, diff, gate, and sign an AI feature's instrumented decision path — in five minutes.
 
+Use Xcode 26.5+ on macOS ([SDK requirements](https://github.com/Therealdk8890/DProvenanceKit/issues/57)).
+The demo uses scripted runs and needs no model or API key.
+[Package.swift](Package.swift) allows compatible versions from 0.8.1.
+[Package.resolved](Package.resolved) selects 0.8.1 for this checkout.
+
 ```bash
-git clone https://github.com/Therealdk8890/dpk-starter && cd dpk-starter && swift run
+git clone https://github.com/Therealdk8890/dpk-starter.git
+cd dpk-starter
+swift run StarterDemo
 ```
 
-Pins **DProvenanceKit 0.8.1** (`Package.swift` / `Package.resolved`). No API keys, no live model, no setup. Requires Xcode 26.5+ (older Xcode 26 SDKs can't build DPK's Foundation Models adapter — [details](https://github.com/Therealdk8890/DProvenanceKit/issues/57)); the library itself deploys back to macOS 13 / iOS 16.
+Look for a fallback anomaly followed by `Proof pack: ✅ VALID`. The anomaly
+describes the changed workflow. The verification result checks the signed
+evidence of that change. Each run replaces `starter-traces.sqlite` and
+`proof-pack.json` in the working directory.
 
 ## What you just watched
 
@@ -40,7 +50,8 @@ or keep your existing session untouched and call `session.recordProvenance()` af
 **4. Ship evidence, not logs.** Hash your output into the trace before signing (the `artifactBound` event in this demo), wrap it in a `ProofPackDocument`, and hand reviewers a single JSON file they can verify offline from any [DProvenanceKit](https://github.com/Therealdk8890/DProvenanceKit) checkout:
 
 ```bash
-swift run dpk verify --in=proof-pack.json --proof-pack --trusted-key=<key-id>
+# From a sibling DProvenanceKit checkout, set KEY_ID to the trusted signer ID.
+swift run dpk verify --in=../dpk-starter/proof-pack.json --proof-pack --trusted-key="${KEY_ID:?Set KEY_ID first}"
 ```
 
 One caveat before production: keep your signing key in the Keychain — the [attestation guide](https://github.com/Therealdk8890/DProvenanceKit/blob/main/docs/ATTESTATION.md) has a copy-paste recipe.
